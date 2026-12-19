@@ -1,5 +1,9 @@
 # weather-cli 🌤️
 
+[![CI](https://github.com/bookman-a/weather-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/bookman-a/weather-cli/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
+
 一个用 Python 编写的命令行天气查询工具，数据来自免费的
 [Open-Meteo](https://open-meteo.com/) 接口，**无需注册、无需 API Key**，
 运行时仅使用 Python 标准库。
@@ -120,7 +124,8 @@ weather-cli/
 ├── tests/
 │   └── test_weather.py  # 单元测试（mock 网络请求）
 ├── .github/workflows/
-│   └── ci.yml           # Python 3.9–3.12 矩阵测试
+│   ├── ci.yml           # Python 3.9–3.12 矩阵测试
+│   └── release.yml      # 打标签自动构建并发布 PyPI
 ├── pyproject.toml
 ├── requirements-dev.txt
 ├── LICENSE
@@ -133,6 +138,31 @@ weather-cli/
 pip install -e ".[dev]"
 pytest -v
 ```
+
+## 发布到 PyPI
+
+仓库内置 `.github/workflows/release.yml`，推送 `v*` 标签时自动构建并通过
+[PyPI Trusted Publishing（OIDC）](https://docs.pypi.org/trusted-publishers/) 发布，
+无需在 GitHub 配置 PyPI Token。
+
+首次发布前需要一次性配置：
+
+1. 在 PyPI 创建项目（或在账号的 **Publishing** 中添加 pending publisher）：
+   - Owner：`bookman-a`
+   - Repository：`weather-cli`
+   - Workflow：`release.yml`
+   - Environment：`pypi`
+2. 本地更新版本号（`pyproject.toml` 与 `weather_cli/__init__.py`），提交后打标签：
+
+   ```bash
+   git tag v0.2.0
+   git push origin v0.2.0
+   ```
+
+3. 在 GitHub Actions 的 **Release** 工作流中查看发布结果。
+
+> 也可以在本地手动构建：`pip install -e ".[dev]" && python -m build`，
+> 产物位于 `dist/`。
 
 ## 接口说明
 

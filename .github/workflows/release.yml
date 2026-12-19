@@ -1,0 +1,67 @@
+name: Release
+
+# 推送 v 开头的标签时构建并发布到 PyPI，例如：
+#   git tag v0.2.0
+#   git push origin v0.2.0
+#
+# 采用 PyPI Trusted Publishing（OIDC），无需在 GitHub 中配置 PyPI Token。
+# 首次发布前需在 PyPI 配置 Trusted Publisher：
+#   PyPI 项目 -> Publishing -> Add a new pending publisher
+#   Owner: bookman-a  Repository: weather-cli
+#   Workflow: release.yml  Environment: pypi
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build sdist and wheel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        run: python -m pip install --upgrade pip build twine
+
+      - name: Build distributions
+        run: python -m build
+
+      - name: Check package metadata
+        run: twine check dist/*
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/weather-cli
+    permissions:
+      id-token: write # 用于 OIDC 可信发布
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+      - name: Publish package to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
